@@ -1,0 +1,7 @@
+# Extension build and release artifacts
+/browser-extension/dist/
+/browser-extension/release/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
