@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Gimy 劇院模式",
+  "version": "0.1.0",
+  "description": "在 GimyTV 播放頁面切換劇院模式或全螢幕，並透過右上角常駐工具列切換集數、查看連線狀態與頁面回應時間。換集時保留劇院模式。",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Gimy 劇院模式",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "permissions": [
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gimytv.biz/video/*"
+      ],
+      "css": [
+        "styles/content.css"
+      ],
+      "js": [
+        "scripts/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

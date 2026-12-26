@@ -1,5 +1,6 @@
 # Extension build and release artifacts
-/browser-extension/dist/
+/browser-extension/dist/*
+!/browser-extension/dist/.gitkeep
 /browser-extension/release/
 
 # Operating system metadata

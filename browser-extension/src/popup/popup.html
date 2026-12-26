@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gimy 劇院模式</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-root" data-state="loading">
+    <header class="popup-header">
+      <img class="popup-icon" src="../assets/icons/logo.svg" alt="" width="24" height="24">
+      <h1 class="popup-title">Gimy 劇院模式</h1>
+    </header>
+
+    <section class="popup-card" aria-label="劇院模式狀態">
+      <div class="status-row">
+        <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+        <p class="status-text" id="status-text" role="status" aria-live="polite">正在讀取分頁狀態…</p>
+      </div>
+
+      <button type="button" class="primary-btn" id="primary-btn" disabled>
+        正在讀取…
+      </button>
+    </section>
+
+    <footer class="popup-footer" id="supported-footer" hidden>
+      <p class="shortcut-hint" id="shortcut-hint">播放頁面中按 W 切換，按 Esc 退出</p>
+
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

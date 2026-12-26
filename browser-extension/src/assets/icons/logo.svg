@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Gimy 劇院模式</title>
+  <defs>
+    <!-- 一道布幕皺褶，水平重複鋪滿 -->
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#E92F35"/>
+      <stop offset="0.5" stop-color="#FF4545"/>
+      <stop offset="1" stop-color="#E92F35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 珊瑚紅布幕 -->
+  <rect width="512" height="512" rx="112" fill="url(#fold)"/>
+
+  <!-- 整體微斜，呼應官方手寫字標 -->
+  <g transform="translate(256 256) skewX(-8) translate(-256 -256)">
+    <!-- 銀幕：g 的字腹 -->
+    <path d="M404 92H160A52 52 0 0 0 108 144V256A52 52 0 0 0 160 308H404Z" fill="#2A0A10"/>
+
+    <!-- 小寫 g：螢幕外框加上向左勾起的尾巴 -->
+    <path d="M404 308H160A52 52 0 0 1 108 256V144A52 52 0 0 1 160 92H404V356A64 64 0 0 1 340 420H148"
+          fill="none" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 播放鍵 -->
+    <path d="M228 160V240L296 200Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round"/>
+  </g>
+</svg>
