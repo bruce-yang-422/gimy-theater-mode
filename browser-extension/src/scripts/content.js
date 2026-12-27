@@ -7,6 +7,10 @@
   }
 
   const SESSION_KEY = 'gimy-theater-enabled';
+  const isGimyAi = location.hostname === 'gimyai.tw';
+  const playerSelector = isGimyAi ? '#player-frame' : '#zanpiancms_player';
+  const isGimyTvIo = location.hostname === 'gimytv.io';
+  const episodePath = isGimyTvIo ? '/eps/' : isGimyAi ? '/play/' : '/video/';
   const ACTIVE_BODY_CLASS = 'gimy-theater-active';
   const TARGET_CLASS = 'gimy-theater-target';
   const HUD_HIDDEN_CLASS = 'is-hidden';
@@ -14,6 +18,8 @@
 
   const MSG_GET_STATUS = 'GIMY_THEATER_GET_STATUS';
   const MSG_SET_MODE = 'GIMY_THEATER_SET_MODE';
+  const MSG_FULLSCREEN = 'GIMY_THEATER_FULLSCREEN';
+  const MSG_EPISODE = 'GIMY_THEATER_EPISODE';
   const MSG_STATUS_CHANGED = 'GIMY_THEATER_STATUS_CHANGED';
 
   let isTheaterActive = false;
@@ -54,14 +60,15 @@
   }
 
   function findPlayerIframe() {
+    if (isGimyTvIo) return document.querySelector('iframe[name="p-frame"]');
     return (
-      document.querySelector('#zanpiancms_player iframe') ||
+      document.querySelector(`${playerSelector} iframe`) ||
       document.querySelector('iframe[src*="aliplayer"]')
     );
   }
 
   function findPlayerTarget() {
-    const container = document.querySelector('#zanpiancms_player');
+    const container = document.querySelector(playerSelector);
     if (hasDirectPlayerContent(container)) return container;
     return findPlayerIframe() || container;
   }
@@ -78,7 +85,7 @@
     if (iframe) {
       return 'ready';
     }
-    const container = document.querySelector('#zanpiancms_player');
+    const container = document.querySelector(playerSelector);
     if (container && hasDirectPlayerContent(container)) {
       return 'ready';
     }
@@ -100,6 +107,10 @@
       active: isTheaterActive,
       playerReady,
       playerState,
+      fullscreen: Boolean(document.fullscreenElement),
+      prev: Boolean(resolveEpisodeHref('#pre')),
+      next: Boolean(resolveEpisodeHref('#next')),
+      network: document.querySelector('.gimy-theater-network')?.textContent || '',
       canToggle: isTheaterActive || playerReady
     };
   }
@@ -122,7 +133,12 @@
   }
 
   function resolveEpisodeHref(selector) {
-    const anchor = document.querySelector(selector);
+    let siteSelector = selector;
+    if (isGimyAi) siteSelector = selector === '#pre' ? 'a.pb-prev' : 'a.pb-next';
+    if (isGimyTvIo) {
+      siteSelector = selector === '#pre' ? '.player_bottom a.b-r' : '.player_bottom a.b-l:not(.b-r)';
+    }
+    const anchor = document.querySelector(siteSelector);
     if (!anchor) return null;
     const rawHref = (anchor.getAttribute('href') || '').trim();
     if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) {
@@ -130,7 +146,7 @@
     }
     try {
       const parsed = new URL(rawHref, window.location.href);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      if (parsed.origin !== location.origin || !parsed.pathname.startsWith(episodePath)) {
         return null;
       }
       return parsed.href;
@@ -202,6 +218,16 @@
     return false;
   }
 
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (!isTheaterActive && getPlayerState() !== 'ready') throw new Error('PLAYER_NOT_READY');
+    await document.documentElement.requestFullscreen();
+    if (!isTheaterActive) setTheaterMode(true);
+  }
+
   function handleKeydown(e) {
     if (!e || e.isComposing || e.keyCode === 229) {
       return;
@@ -215,13 +241,25 @@
       if (document.fullscreenElement) return;
       if (isTheaterActive) {
         e.preventDefault();
+        e.stopImmediatePropagation();
         setTheaterMode(false);
       }
       return;
     }
 
-    if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.toLowerCase() === 'f') {
       e.preventDefault();
+      e.stopImmediatePropagation();
+      void toggleFullscreen().catch(() => {
+        const button = hudElement?.querySelector('.gimy-hud-fullscreen');
+        if (button) button.textContent = '重試全螢幕';
+      });
+    }
+
+    if (e.key.toLowerCase() === 'w') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
       setTheaterMode(!isTheaterActive);
     }
   }
@@ -236,7 +274,7 @@
       iframeDoc.addEventListener('mousemove', handleUserActivity, { passive: true });
       iframeDoc.addEventListener('pointerdown', handleUserActivity, { passive: true });
       iframeDoc.addEventListener('touchstart', handleUserActivity, { passive: true });
-      iframeDoc.addEventListener('keydown', handleKeydown);
+      iframeDoc.defaultView?.addEventListener('keydown', handleKeydown, { capture: true });
       boundIframeDocuments.add(iframeDoc);
     } catch {
       // Cross-origin iframe; ignore gracefully.
@@ -372,10 +410,15 @@
       } finally {
         probeInFlight = false;
         updateNetworkStatus();
+        broadcastStatus();
       }
     };
-    window.addEventListener('online', updateNetworkStatus);
-    window.addEventListener('offline', updateNetworkStatus);
+    for (const event of ['online', 'offline']) {
+      window.addEventListener(event, () => {
+        updateNetworkStatus();
+        broadcastStatus();
+      });
+    }
     connection?.addEventListener('change', updateNetworkStatus);
     updateNetworkStatus();
     window.setInterval(measurePageResponse, 5000);
@@ -383,6 +426,7 @@
 
     const hud = document.createElement('div');
     hud.id = HUD_ID;
+    hud.setAttribute('popover', 'manual');
     hud.setAttribute('role', 'toolbar');
     hud.setAttribute('aria-label', 'Gimy 劇院模式工具列');
 
@@ -401,7 +445,7 @@
     toggleBtn.className = 'gimy-hud-btn gimy-hud-toggle';
     toggleBtn.textContent = '劇院模式';
     toggleBtn.setAttribute('aria-pressed', 'false');
-    toggleBtn.addEventListener('click', async () => {
+    const toggleTheater = async () => {
       if (isTheaterActive && document.fullscreenElement) {
         try {
           await document.exitFullscreen();
@@ -411,25 +455,43 @@
         }
       }
       setTheaterMode(!isTheaterActive);
-    });
+    };
 
     const fullscreenBtn = document.createElement('button');
     fullscreenBtn.type = 'button';
     fullscreenBtn.className = 'gimy-hud-btn gimy-hud-fullscreen';
     fullscreenBtn.textContent = '全螢幕';
-    fullscreenBtn.addEventListener('click', async () => {
+    const activateFullscreen = async () => {
       try {
-        if (document.fullscreenElement) {
-          await document.exitFullscreen();
-        } else {
-          await document.documentElement.requestFullscreen();
-        }
+        await toggleFullscreen();
       } catch {
         fullscreenBtn.textContent = '重試全螢幕';
       }
-    });
+    };
+
+    const handleHudInput = (event) => {
+      if (!event.composedPath().includes(hud)) return;
+      event.stopImmediatePropagation();
+      if (event.type !== 'click' && event.type !== 'auxclick') return;
+      event.preventDefault();
+      if (event.type !== 'click') return;
+
+      const control = event.target.closest?.('.gimy-hud-btn');
+      if (!control || control.disabled || control.hidden) return;
+      if (control === toggleBtn) void toggleTheater();
+      if (control === fullscreenBtn) void activateFullscreen();
+      if (control === prevLink || control === nextLink) {
+        const href = resolveEpisodeHref(control === prevLink ? '#pre' : '#next');
+        if (href) location.assign(href);
+      }
+    };
+
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'touchstart', 'touchend']) {
+      window.addEventListener(type, handleHudInput, { capture: true });
+    }
     document.addEventListener('fullscreenchange', () => {
       const fullscreen = Boolean(document.fullscreenElement);
+      hud.classList.toggle('gimy-hud-compact', fullscreen);
       fullscreenBtn.textContent = fullscreen ? '退出全螢幕' : '全螢幕';
       for (const [link, label, symbol] of [[prevLink, '上一集', '‹'], [nextLink, '下一集', '›']]) {
         link.textContent = fullscreen ? symbol : label;
@@ -438,13 +500,13 @@
       }
       if (fullscreen) {
         hud.prepend(networkStatus);
-        hud.setAttribute('popover', 'manual');
-        if (!hud.matches(':popover-open')) hud.showPopover();
       } else {
-        hud.removeAttribute('popover');
         document.body.appendChild(networkStatus);
       }
+      if (hud.matches(':popover-open')) hud.hidePopover();
+      hud.showPopover();
       updateNetworkStatus();
+      broadcastStatus();
       void measurePageResponse();
     });
 
@@ -464,6 +526,7 @@
 
     hud.append(prevLink, nextLink, fullscreenBtn, toggleBtn);
     document.body.appendChild(hud);
+    hud.showPopover();
 
     hudElement = hud;
     prevLinkEl = prevLink;
@@ -502,7 +565,7 @@
       return;
     }
 
-    const container = document.querySelector('#zanpiancms_player');
+    const container = document.querySelector(playerSelector);
     if (container && hasDirectPlayerContent(container)) {
       stopPlayerWait();
       if (pendingAutoRestore) {
@@ -577,6 +640,21 @@
       return false;
     }
 
+    if (message.type === MSG_FULLSCREEN) {
+      toggleFullscreen().then(
+        () => sendResponse(getStatusSnapshot()),
+        () => sendResponse({ ok: false })
+      );
+      return true;
+    }
+
+    if (message.type === MSG_EPISODE) {
+      const selector = { prev: '#pre', next: '#next' }[message.direction];
+      const href = typeof selector === 'string' ? resolveEpisodeHref(selector) : null;
+      sendResponse({ ok: Boolean(href) });
+      if (href) location.assign(href);
+    }
+
     return false;
   }
 
@@ -590,7 +668,7 @@
     document.addEventListener('mousemove', handleUserActivity, { passive: true });
     document.addEventListener('pointerdown', handleUserActivity, { passive: true });
     document.addEventListener('touchstart', handleUserActivity, { passive: true });
-    document.addEventListener('keydown', handleKeydown);
+    window.addEventListener('keydown', handleKeydown, { capture: true });
 
     if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
       chrome.runtime.onMessage.addListener(handleRuntimeMessage);

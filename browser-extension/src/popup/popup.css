@@ -182,6 +182,20 @@ body {
   padding-top: 2px;
 }
 
+.popup-tools {
+  display: flex;
+  gap: 5px;
+}
+
+.popup-tools > button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+#tool-feedback:empty {
+  display: none;
+}
+
 .shortcut-hint {
   margin: 0;
   font-size: 12px;

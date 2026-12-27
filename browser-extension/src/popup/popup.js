@@ -1,11 +1,16 @@
 (() => {
   'use strict';
 
-  const SUPPORTED_ORIGIN = 'https://gimytv.biz';
-  const SUPPORTED_PATH_PREFIX = '/video/';
+  const SUPPORTED_PATHS = new Map([
+    ['https://gimytv.biz', '/video/'],
+    ['https://gimyai.tw', '/play/'],
+    ['https://gimytv.io', '/eps/']
+  ]);
 
   const MSG_GET_STATUS = 'GIMY_THEATER_GET_STATUS';
   const MSG_SET_MODE = 'GIMY_THEATER_SET_MODE';
+  const MSG_FULLSCREEN = 'GIMY_THEATER_FULLSCREEN';
+  const MSG_EPISODE = 'GIMY_THEATER_EPISODE';
   const MSG_STATUS_CHANGED = 'GIMY_THEATER_STATUS_CHANGED';
   const PAGE_CONTROL_UNAVAILABLE =
     '播放頁控制尚未回應。若剛重新載入擴充功能，請先重新整理播放頁。';
@@ -14,11 +19,46 @@
   const statusTextEl = document.getElementById('status-text');
   const primaryBtnEl = document.getElementById('primary-btn');
   const supportedFooterEl = document.getElementById('supported-footer');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const fullscreenBtn = document.getElementById('fullscreen-btn');
+  const networkStatus = document.getElementById('network-status');
+  const toolFeedback = document.getElementById('tool-feedback');
 
   let activeTabId = null;
   let currentUiState = 'loading';
   let currentActiveMode = false;
   let isToggleInFlight = false;
+  let toolInFlight = false;
+  let lastStatus = null;
+
+  function renderTools() {
+    prevBtn.disabled = toolInFlight || !lastStatus?.prev;
+    nextBtn.disabled = toolInFlight || !lastStatus?.next;
+    fullscreenBtn.disabled = toolInFlight || (!lastStatus?.fullscreen && !lastStatus?.canToggle);
+    fullscreenBtn.textContent = lastStatus?.fullscreen ? '退出全螢幕' : '全螢幕';
+    networkStatus.textContent = lastStatus?.network || '';
+  }
+
+  async function runTool(message) {
+    if (toolInFlight || activeTabId === null) return;
+    toolInFlight = true;
+    toolFeedback.textContent = '';
+    renderTools();
+    try {
+      const response = await sendTabMessage(activeTabId, message);
+      if (!response?.ok) throw new Error('TOOL_FAILED');
+      if (message.type === MSG_FULLSCREEN) applyContentStatus(response);
+      else window.close();
+    } catch {
+      toolFeedback.textContent = message.type === MSG_FULLSCREEN
+        ? '全螢幕請求失敗。回到播放頁後按 F，或點右上角的全螢幕。'
+        : '無法切換集數，請整理播放頁後重試。';
+    } finally {
+      toolInFlight = false;
+      renderTools();
+    }
+  }
 
   function isSupportedPlaybackUrl(rawUrl) {
     if (typeof rawUrl !== 'string' || !rawUrl) {
@@ -26,10 +66,8 @@
     }
     try {
       const parsed = new URL(rawUrl);
-      return (
-        parsed.origin === SUPPORTED_ORIGIN &&
-        parsed.pathname.startsWith(SUPPORTED_PATH_PREFIX)
-      );
+      const path = SUPPORTED_PATHS.get(parsed.origin);
+      return Boolean(path && parsed.pathname.startsWith(path));
     } catch {
       return false;
     }
@@ -95,6 +133,8 @@
   }
 
   function applyContentStatus(status) {
+    lastStatus = status;
+    renderTools();
     if (!status || !status.supported) {
       renderState('unsupported', { showSupportedFooter: false });
       return;
@@ -231,6 +271,10 @@
   primaryBtnEl.addEventListener('click', () => {
     void handlePrimaryButtonClick();
   });
+
+  prevBtn.addEventListener('click', () => void runTool({ type: MSG_EPISODE, direction: 'prev' }));
+  nextBtn.addEventListener('click', () => void runTool({ type: MSG_EPISODE, direction: 'next' }));
+  fullscreenBtn.addEventListener('click', () => void runTool({ type: MSG_FULLSCREEN }));
 
   if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener(handleRuntimeMessage);

@@ -7,7 +7,7 @@
 <p align="center">讓 GimyTV 播放器鋪滿整個瀏覽器視窗的 Chrome / Edge 擴充功能</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-FF4545" alt="版本 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.1.1-FF4545" alt="版本 0.1.1">
   <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
   <img src="https://img.shields.io/badge/Chrome%20%7C%20Edge-extension-2A0A10" alt="支援 Chrome 與 Edge">
   <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E" alt="Vanilla JavaScript">
