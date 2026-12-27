@@ -1,7 +1,8 @@
 # Extension build and release artifacts
 /browser-extension/dist/*
 !/browser-extension/dist/.gitkeep
-/browser-extension/release/
+/browser-extension/release/*
+!/browser-extension/release/.gitkeep
 
 # Operating system metadata
 .DS_Store
