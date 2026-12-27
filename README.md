@@ -154,3 +154,7 @@ gimy-theater-mode/
 問題回報與功能建議請到 [GitHub Issues](https://github.com/bruce-yang-422/gimy-theater-mode/issues)。提交修改前，請確認 `node scripts/check.mjs` 通過。
 
 本專案由 [bruce-yang-422](https://github.com/bruce-yang-422) 維護。
+
+## 授權
+
+本專案採用 [MIT License](LICENSE)。Copyright © 2026 Bruce Yang.
