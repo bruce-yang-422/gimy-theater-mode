@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="讓播放器鋪滿整個瀏覽器視窗。W 切換劇院模式，Esc 退出。">
+  <img src="docs/assets/banner.svg" alt="讓播放器鋪滿整個瀏覽器視窗。W 切換劇院模式，F 切換全螢幕，Esc 退出。">
 </p>
 
 Gimy 劇院模式會在支援的播放頁右上角加上常駐工具列，可切換劇院模式或全螢幕、切換集數，並查看連線狀態與頁面回應時間。換集時會保留劇院模式。
