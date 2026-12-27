@@ -1,21 +1,15 @@
-<p align="center">
-  <img src="browser-extension/src/assets/icons/logo.svg" alt="Gimy 劇院模式 Logo" width="128" height="128">
-</p>
+# Gimy 劇院模式
 
-<h1 align="center">Gimy 劇院模式</h1>
+![Gimy 劇院模式 Logo](browser-extension/src/assets/icons/icon-128.png)
 
-<p align="center">讓 GimyTV 播放器鋪滿整個瀏覽器視窗的 Chrome / Edge 擴充功能</p>
+讓 GimyTV 播放器鋪滿整個瀏覽器視窗的 Chrome / Edge 擴充功能
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.1-FF4545" alt="版本 0.1.1">
-  <img src="https://img.shields.io/badge/Manifest-V3-4285F4" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/Chrome%20%7C%20Edge-extension-2A0A10" alt="支援 Chrome 與 Edge">
-  <img src="https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E" alt="Vanilla JavaScript">
-</p>
+![版本 0.1.1](https://img.shields.io/badge/version-0.1.1-FF4545)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)
+![支援 Chrome 與 Edge](https://img.shields.io/badge/Chrome%20%7C%20Edge-extension-2A0A10)
+![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E)
 
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="讓播放器鋪滿整個瀏覽器視窗。W 切換劇院模式，F 切換全螢幕，Esc 退出。">
-</p>
+![讓播放器鋪滿整個瀏覽器視窗。W 切換劇院模式，F 切換全螢幕，Esc 退出。](docs/assets/banner.svg)
 
 Gimy 劇院模式會在支援的播放頁右上角加上常駐工具列，可切換劇院模式或全螢幕、切換集數，並查看連線狀態與頁面回應時間。換集時會保留劇院模式。
 
