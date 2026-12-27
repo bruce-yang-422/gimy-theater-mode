@@ -17,7 +17,7 @@
   <img src="docs/assets/banner.svg" alt="讓播放器鋪滿整個瀏覽器視窗。W 切換劇院模式，Esc 退出。">
 </p>
 
-Gimy 劇院模式會在 `https://gimytv.biz/video/*` 播放頁右上角加上常駐工具列，可切換劇院模式或全螢幕、切換集數，並查看連線狀態與頁面回應時間。換集時會保留劇院模式，不必每集重新開啟。
+Gimy 劇院模式會在支援的播放頁右上角加上常駐工具列，可切換劇院模式或全螢幕、切換集數，並查看連線狀態與頁面回應時間。換集時會保留劇院模式。
 
 本專案以原生 JavaScript 與 CSS 撰寫，不依賴任何框架或 npm 套件。
 
@@ -28,23 +28,30 @@ Gimy 劇院模式會在 `https://gimytv.biz/video/*` 播放頁右上角加上常
 - **跨集記憶**：在同一個分頁換集或重新載入時，自動恢復劇院模式。
 - **全螢幕**：從工具列進入瀏覽器全螢幕，換集與退出按鈕仍可使用。
 - **連線狀態**：劇院模式或全螢幕期間，顯示是否連線、瀏覽器估計網速，以及 Gimy 播放頁的回應時間。
-- **彈出視窗**：點選瀏覽器上的擴充功能圖示，查看目前分頁的狀態，並直接開關劇院模式。
+- **彈出視窗**：點選擴充功能圖示，即可切換劇院模式、全螢幕、上一集或下一集，也可查看連線狀態。
+
+## 支援的播放頁
+
+- `https://gimytv.biz/video/*`
+- `https://gimyai.tw/play/*`
+- `https://gimytv.io/eps/*`
 
 ## 安裝
 
-目前需從原始碼建置後手動載入。請先安裝 Git 與 Node.js，不需要執行 `npm install`。
+1. 下載並解壓縮 [v0.1.1 ZIP](https://github.com/bruce-yang-422/gimy-theater-mode/releases/download/v0.1.1/gimy-theater-mode-v0.1.1.zip)。
+2. 開啟 `chrome://extensions/` 或 `edge://extensions/`，啟用**開發人員模式**。
+3. 點選**載入未封裝項目**，選擇解壓縮後包含 `manifest.json` 的資料夾。
+4. 開啟或重新整理支援的播放頁，右上角會出現「劇院模式」按鈕。
 
-1. 下載專案並建置：
+### 從原始碼建置
 
-   ```bash
-   git clone https://github.com/bruce-yang-422/gimy-theater-mode.git
-   cd gimy-theater-mode
-   node scripts/build.mjs
-   ```
+```bash
+git clone https://github.com/bruce-yang-422/gimy-theater-mode.git
+cd gimy-theater-mode
+node scripts/build.mjs
+```
 
-2. 開啟 `chrome://extensions/`（Edge 為 `edge://extensions/`），啟用**開發人員模式**。
-3. 點選**載入未封裝項目**，選擇 `browser-extension/dist` 資料夾。
-4. 開啟或重新整理 GimyTV 播放頁，右上角會出現「劇院模式」按鈕。
+建置後，選擇 `browser-extension/dist` 作為未封裝項目的載入資料夾。
 
 ## 使用方式
 
@@ -53,9 +60,10 @@ Gimy 劇院模式會在 `https://gimytv.biz/video/*` 播放頁右上角加上常
 | 按鍵 | 功能 |
 | --- | --- |
 | `W` | 開啟或關閉劇院模式 |
+| `F` | 進入或退出全螢幕 |
 | `Esc` | 退出劇院模式；若正在全螢幕，會先離開全螢幕 |
 
-在輸入框打字、使用輸入法組字，或搭配 `Ctrl`、`Alt`、`Meta` 按下 `W` 時，不會觸發切換。
+`W` 和 `F` 只在播放頁接收到未搭配修飾鍵的按鍵時觸發，輸入框和輸入法組字期間會略過。
 
 ### 疑難排解
 
@@ -99,7 +107,7 @@ sequenceDiagram
 
 ### 權限與隱私
 
-- 僅要求 `activeTab` 權限，content script 只會在 `https://gimytv.biz/video/*` 執行。
+- 擴充功能使用 `activeTab` 權限，content script 只注入上述三種播放頁。
 - 只在 `sessionStorage` 儲存劇院模式是否開啟，不讀取 Cookie 或帳號資料。
 - 劇院模式或全螢幕期間，每 5 秒會對目前的播放頁送出一次不帶 Cookie 的 `HEAD` 請求，用來測量回應時間。分頁在背景或離線時會暫停。
 
